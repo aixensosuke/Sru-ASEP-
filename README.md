@@ -1,1 +1,16 @@
-# Sru-ASEP-
+# Academic Communication System
+
+A student project exploring an academic dashboard, messages, a whiteboard, and a doubt forum.
+
+## Preview the frontend
+
+From the repository root:
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1 --directory Code/public
+```
+
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). You can also open the forum at [http://127.0.0.1:8000/forum.html](http://127.0.0.1:8000/forum.html). This serves the HTML, CSS, and JavaScript only. Accounts, saved data, and other API-backed functionality require the backend and are not part of this preview. Do not use real student accounts or data in the prototype.
+
+- [Frontend pages and assets](Code/public/)
+- [Backend source](Code/server/)
