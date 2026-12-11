@@ -14,3 +14,5 @@ Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). You can also open the for
 
 - [Frontend pages and assets](Code/public/)
 - [Backend source](Code/server/)
+
+Calendar and settings do not have pages in this demo. The sidebar links only to frontend pages that are included.
