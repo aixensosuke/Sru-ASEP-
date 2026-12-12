@@ -11,8 +11,10 @@
 </head>
 <body>
     <div class="container">
-        <!-- Include existing sidebar navigation -->
         <main class="content">
+            <nav aria-label="Forum navigation">
+                <a href="index.html">Back to Academic Hub</a>
+            </nav>
             <div class="forum-header">
                 <h1>Academic Doubt Forum</h1>
                 <button id="askQuestionBtn" class="primary-button">
@@ -75,13 +77,10 @@
 
     <script src="forum.js"></script>
     <script src="js/animations.js"></script>
-    <script src="js/navigation.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            AnimationManager.initPageTransitions();
             AnimationManager.initScrollAnimations();
             AnimationManager.initImageLazyLoading();
-            Navigation.init();
         });
     </script>
 </body>

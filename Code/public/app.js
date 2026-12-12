@@ -238,32 +238,6 @@ function showEventDetails(eventId) {
     document.body.appendChild(modal);
 }
 
-// Add navigation handling
-document.querySelectorAll('.nav-links a').forEach(link => {
-    link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const section = e.target.getAttribute('href').substring(1);
-        loadSection(section);
-    });
-});
-
-function loadSection(section) {
-    // Handle section loading
-    const mainContent = document.querySelector('.dashboard-grid');
-    switch(section) {
-        case 'dashboard':
-            loadDashboardData();
-            break;
-        case 'messages':
-            loadMessages();
-            break;
-        case 'calendar':
-            loadCalendar();
-            break;
-        // Add other section handlers
-    }
-}
-
 // Initialize tooltips and other UI enhancements
 function initializeUI() {
     // Add tooltip functionality
