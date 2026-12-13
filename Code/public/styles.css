@@ -102,6 +102,11 @@ header {
     width: 40px;
     height: 40px;
     border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #e4effa;
+    color: #15395b;
+    font-weight: 700;
 }
 
 .dashboard-grid {
@@ -285,10 +290,12 @@ header {
     opacity: 1;
 }
 
-.slide img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+.slide {
+    background: linear-gradient(135deg, #142f55, #245592);
+}
+
+.slide:nth-child(2) {
+    background: linear-gradient(135deg, #174347, #267164);
 }
 
 .slide-content {
@@ -354,30 +361,8 @@ header {
     overflow: hidden;
 }
 
-.feature-card::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.7));
-    pointer-events: none;
-}
-
 .feature-card:hover {
     transform: translateY(-5px);
-}
-
-.feature-card img {
-    width: 100%;
-    height: 200px;
-    object-fit: cover;
-    transition: transform var(--transition-speed);
-}
-
-.feature-card:hover img {
-    transform: scale(1.05);
 }
 
 .feature-card h3 {
@@ -441,12 +426,6 @@ header {
     border-radius: 10px;
     overflow: hidden;
     box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
-
-.news-card img {
-    width: 100%;
-    height: 200px;
-    object-fit: cover;
 }
 
 .news-content {
@@ -578,9 +557,6 @@ header {
         gap: 2rem;
     }
 
-    .feature-card img {
-        height: 150px;
-    }
 }
 
 /* Animations */
