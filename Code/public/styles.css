@@ -503,6 +503,15 @@ header {
     cursor: pointer;
 }
 
+.user-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.user-menu summary:focus-visible {
+    outline: 2px solid #15395b;
+    outline-offset: 3px;
+}
+
 .user-dropdown {
     position: absolute;
     top: 100%;
@@ -516,7 +525,7 @@ header {
     z-index: 1000;
 }
 
-.user-menu:hover .user-dropdown {
+.user-menu[open] .user-dropdown {
     display: block;
 }
 
