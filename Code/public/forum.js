@@ -1,6 +1,6 @@
 let currentQuestions = [];
 let currentFilter = '';
-let currentSort = 'newest';
+let currentQuery = '';
 
 document.addEventListener('DOMContentLoaded', () => {
     loadQuestions();
@@ -30,7 +30,7 @@ async function loadQuestions() {
     try {
         const response = await fetch('/api/forum/questions');
         currentQuestions = await response.json();
-        displayQuestions(currentQuestions);
+        filterQuestions();
     } catch (error) {
         console.error('Error loading questions:', error);
         showError('Failed to load questions');
@@ -122,25 +122,19 @@ async function handleQuestionSubmit(e) {
 }
 
 function filterQuestions() {
-    let filtered = [...currentQuestions];
-    if (currentFilter) {
-        filtered = filtered.filter(q => q.category === currentFilter);
-    }
+    const query = currentQuery.trim().toLowerCase();
+    const filtered = currentQuestions.filter(question => {
+        if (currentFilter && question.category !== currentFilter) return false;
+        return !query ||
+            [question.title, question.content, ...question.tags]
+                .some(value => value.toLowerCase().includes(query));
+    });
     displayQuestions(filtered);
 }
 
 function searchQuestions(query) {
-    if (!query) {
-        displayQuestions(currentQuestions);
-        return;
-    }
-    
-    const filtered = currentQuestions.filter(q => 
-        q.title.toLowerCase().includes(query.toLowerCase()) ||
-        q.content.toLowerCase().includes(query.toLowerCase()) ||
-        q.tags.some(tag => tag.toLowerCase().includes(query.toLowerCase()))
-    );
-    displayQuestions(filtered);
+    currentQuery = query;
+    filterQuestions();
 }
 
 // Utility functions
