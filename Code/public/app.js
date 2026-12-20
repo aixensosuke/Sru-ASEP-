@@ -277,8 +277,11 @@ function initializeSlider() {
     let currentSlide = 0;
 
     function showSlide(index) {
-        slides.forEach(slide => slide.classList.remove('active'));
-        slides[index].classList.add('active');
+        slides.forEach((slide, position) => {
+            const active = position === index;
+            slide.classList.toggle('active', active);
+            slide.setAttribute('aria-hidden', String(!active));
+        });
     }
 
     function nextSlide() {
@@ -294,6 +297,4 @@ function initializeSlider() {
     prevBtn.addEventListener('click', prevSlide);
     nextBtn.addEventListener('click', nextSlide);
 
-    // Auto-advance slides
-    setInterval(nextSlide, 5000);
 }
