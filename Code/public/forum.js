@@ -1,6 +1,15 @@
 let currentQuestions = [];
 let currentFilter = '';
 let currentQuery = '';
+let questionsState = 'loading';
+
+function displayQuestionStatus(message) {
+    const questionsList = document.getElementById('questionsList');
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    status.textContent = message;
+    questionsList.replaceChildren(status);
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     loadQuestions();
@@ -27,13 +36,21 @@ function setupEventListeners() {
 }
 
 async function loadQuestions() {
+    questionsState = 'loading';
+    filterQuestions();
     try {
         const response = await fetch('/api/forum/questions');
-        currentQuestions = await response.json();
+        if (!response.ok) throw new Error('Unexpected forum response');
+        const questions = await response.json();
+        if (!Array.isArray(questions)) throw new Error('Expected question list');
+        currentQuestions = questions;
+        questionsState = 'ready';
         filterQuestions();
     } catch (error) {
+        currentQuestions = [];
+        questionsState = 'failed';
         console.error('Error loading questions:', error);
-        showError('Failed to load questions');
+        filterQuestions();
     }
 }
 
@@ -122,6 +139,14 @@ async function handleQuestionSubmit(e) {
 }
 
 function filterQuestions() {
+    if (questionsState === 'loading') {
+        displayQuestionStatus('Loading questions…');
+        return;
+    }
+    if (questionsState === 'failed') {
+        displayQuestionStatus('Could not load questions. Start the forum backend and reload this page.');
+        return;
+    }
     const query = currentQuery.trim().toLowerCase();
     const filtered = currentQuestions.filter(question => {
         if (currentFilter && question.category !== currentFilter) return false;
@@ -129,6 +154,10 @@ function filterQuestions() {
             [question.title, question.content, ...question.tags]
                 .some(value => value.toLowerCase().includes(query));
     });
+    if (filtered.length === 0) {
+        displayQuestionStatus(currentFilter || query ? 'No questions match your filters.' : 'No questions have been posted yet.');
+        return;
+    }
     displayQuestions(filtered);
 }
 
