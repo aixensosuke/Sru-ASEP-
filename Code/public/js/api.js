@@ -6,7 +6,6 @@ class API {
             const token = localStorage.getItem('token');
             const defaultHeaders = {
                 'Content-Type': 'application/json',
-                'Access-Control-Allow-Origin': '*',
                 ...(token ? { 'Authorization': `Bearer ${token}` } : {})
             };
 
@@ -20,10 +19,19 @@ class API {
             });
 
             if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.message || 'Server error');
+                let message = `Server error (HTTP ${response.status})`;
+                try {
+                    const error = await response.json();
+                    if (typeof error?.message === 'string' && error.message.trim()) {
+                        message = error.message;
+                    }
+                } catch {
+                    // Proxies can return an HTML error page or no body.
+                }
+                throw new Error(message);
             }
 
+            if (response.status === 204) return null;
             return await response.json();
         } catch (error) {
             console.error(`API Error (${endpoint}):`, error);
