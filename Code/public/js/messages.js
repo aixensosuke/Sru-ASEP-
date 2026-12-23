@@ -15,12 +15,26 @@ class MessageSystem {
     }
 
     loadMessages() {
-        this.messages = JSON.parse(localStorage.getItem('messages')) || {
+        try {
+            const saved = JSON.parse(localStorage.getItem('messages'));
+            if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+                this.messages = saved;
+                return;
+            }
+        } catch {
+            // Invalid or unavailable local storage should not block the demo.
+        }
+        this.messages = {
             'contact1': [
                 { sent: true, text: 'Hello!', timestamp: new Date().toISOString() },
                 { sent: false, text: 'Hi there!', timestamp: new Date().toISOString() }
             ]
         };
+    }
+
+    setupContacts() {
+        const firstContact = document.querySelectorAll('.contact[data-id]')[0];
+        if (firstContact) this.switchContact(firstContact.dataset.id);
     }
 
     attachEventListeners() {
@@ -45,7 +59,7 @@ class MessageSystem {
                 timestamp: new Date().toISOString()
             };
             
-            if (!this.messages[this.currentContact]) {
+            if (!Array.isArray(this.messages[this.currentContact])) {
                 this.messages[this.currentContact] = [];
             }
             
@@ -57,6 +71,7 @@ class MessageSystem {
     }
 
     switchContact(contactId) {
+        if (!contactId) return;
         this.currentContact = contactId;
         document.querySelectorAll('.contact').forEach(c => 
             c.classList.toggle('active', c.dataset.id === contactId)
@@ -67,19 +82,24 @@ class MessageSystem {
     renderMessages() {
         if (!this.currentContact) return;
         
-        const messages = this.messages[this.currentContact] || [];
-        this.messageContainer.innerHTML = messages
-            .map(msg => `
-                <div class="message ${msg.sent ? 'sent' : 'received'}">
-                    <div class="message-content">
-                        ${msg.text}
-                        <span class="message-time">
-                            ${new Date(msg.timestamp).toLocaleTimeString()}
-                        </span>
-                    </div>
-                </div>
-            `).join('');
-        
+        const messages = this.messages[this.currentContact];
+        this.messageContainer.replaceChildren();
+        for (const msg of Array.isArray(messages) ? messages : []) {
+            if (!msg || typeof msg.text !== 'string') continue;
+            const bubble = document.createElement('div');
+            bubble.className = `message ${msg.sent ? 'sent' : 'received'}`;
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            content.appendChild(document.createTextNode(msg.text));
+
+            const time = document.createElement('span');
+            time.className = 'message-time';
+            time.textContent = new Date(msg.timestamp).toLocaleTimeString();
+            content.appendChild(time);
+            bubble.appendChild(content);
+            this.messageContainer.appendChild(bubble);
+        }
+
         this.messageContainer.scrollTop = this.messageContainer.scrollHeight;
     }
 
