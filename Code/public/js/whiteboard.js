@@ -14,9 +14,21 @@ class Whiteboard {
     }
 
     resizeCanvas() {
-        const container = this.canvas.parentElement;
-        this.canvas.width = container.clientWidth;
-        this.canvas.height = container.clientHeight;
+        const rect = this.canvas.getBoundingClientRect();
+        const width = Math.round(rect.width);
+        const height = Math.round(rect.height);
+        if (width < 1 || height < 1 ||
+            (width === this.canvas.width && height === this.canvas.height)) return;
+
+        // Assigning canvas dimensions clears its drawing and drawing state.
+        const snapshot = document.createElement('canvas');
+        snapshot.width = this.canvas.width;
+        snapshot.height = this.canvas.height;
+        snapshot.getContext('2d').drawImage(this.canvas, 0, 0);
+        this.stopDrawing();
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.ctx.drawImage(snapshot, 0, 0, width, height);
     }
 
     setupEventListeners() {
@@ -37,16 +49,24 @@ class Whiteboard {
         document.getElementById('saveBoard').addEventListener('click', () => this.save());
     }
 
+    drawingPoint(e) {
+        const rect = this.canvas.getBoundingClientRect();
+        return [
+            (e.clientX - rect.left) * this.canvas.width / rect.width,
+            (e.clientY - rect.top) * this.canvas.height / rect.height
+        ];
+    }
+
     startDrawing(e) {
         this.isDrawing = true;
         this.ctx.beginPath();
-        this.ctx.moveTo(e.clientX - this.canvas.offsetLeft, e.clientY - this.canvas.offsetTop);
+        this.ctx.moveTo(...this.drawingPoint(e));
     }
 
     draw(e) {
         if (!this.isDrawing) return;
         
-        this.ctx.lineTo(e.clientX - this.canvas.offsetLeft, e.clientY - this.canvas.offsetTop);
+        this.ctx.lineTo(...this.drawingPoint(e));
         this.ctx.strokeStyle = this.currentTool === 'eraser' ? '#fff' : document.getElementById('colorPicker').value;
         this.ctx.lineWidth = document.getElementById('brushSize').value;
         this.ctx.lineCap = 'round';
