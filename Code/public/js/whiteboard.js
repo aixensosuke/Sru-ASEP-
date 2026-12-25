@@ -2,7 +2,7 @@ class Whiteboard {
     constructor() {
         this.canvas = document.getElementById('whiteboard');
         this.ctx = this.canvas.getContext('2d');
-        this.isDrawing = false;
+        this.activePointerId = null;
         this.currentTool = 'pen';
         this.init();
     }
@@ -32,10 +32,11 @@ class Whiteboard {
     }
 
     setupEventListeners() {
-        this.canvas.addEventListener('mousedown', this.startDrawing.bind(this));
-        this.canvas.addEventListener('mousemove', this.draw.bind(this));
-        this.canvas.addEventListener('mouseup', this.stopDrawing.bind(this));
-        this.canvas.addEventListener('mouseout', this.stopDrawing.bind(this));
+        this.canvas.addEventListener('pointerdown', this.startDrawing.bind(this));
+        this.canvas.addEventListener('pointermove', this.draw.bind(this));
+        this.canvas.addEventListener('pointerup', this.stopDrawing.bind(this));
+        this.canvas.addEventListener('pointercancel', this.stopDrawing.bind(this));
+        this.canvas.addEventListener('lostpointercapture', this.stopDrawing.bind(this));
 
         document.querySelectorAll('.tool').forEach(tool => {
             tool.addEventListener('click', (e) => {
@@ -58,13 +59,23 @@ class Whiteboard {
     }
 
     startDrawing(e) {
-        this.isDrawing = true;
+        // Draw only with the primary contact/button, and keep one stroke
+        // active even when the pointer leaves the canvas boundaries.
+        if (this.activePointerId !== null || e.button !== 0 || !e.isPrimary) return;
+        this.canvas.setPointerCapture(e.pointerId);
+        this.activePointerId = e.pointerId;
         this.ctx.beginPath();
         this.ctx.moveTo(...this.drawingPoint(e));
     }
 
     draw(e) {
-        if (!this.isDrawing) return;
+        if (e.pointerId !== this.activePointerId) return;
+        // A mouse's left button can be released while another button is
+        // still pressed without dispatching a pointerup event.
+        if (e.pointerType === 'mouse' && !(e.buttons & 1)) {
+            this.stopDrawing(e);
+            return;
+        }
         
         this.ctx.lineTo(...this.drawingPoint(e));
         this.ctx.strokeStyle = this.currentTool === 'eraser' ? '#fff' : document.getElementById('colorPicker').value;
@@ -73,9 +84,14 @@ class Whiteboard {
         this.ctx.stroke();
     }
 
-    stopDrawing() {
-        this.isDrawing = false;
+    stopDrawing(e) {
+        const pointerId = this.activePointerId;
+        if (pointerId === null || (e && e.pointerId !== pointerId)) return;
+        this.activePointerId = null;
         this.ctx.closePath();
+        if (this.canvas.hasPointerCapture(pointerId)) {
+            this.canvas.releasePointerCapture(pointerId);
+        }
     }
 
     clear() {
