@@ -24,12 +24,13 @@
                 <div class="card tasks">
                     <h3>Today's Tasks</h3>
                     <form id="taskForm" class="task-form">
-                        <input type="text" id="newTaskInput" placeholder="Add a new task..." required>
-                        <input type="date" id="taskDueDate" required>
+                        <input type="text" id="newTaskInput" aria-label="New task" placeholder="Add a new task..." required>
+                        <input type="date" id="taskDueDate" aria-label="Task due date" required>
                         <button type="submit" class="add-task-btn">
                             <i class="fas fa-plus"></i> Add Task
                         </button>
                     </form>
+                    <p id="taskStorageStatus" role="status"></p>
                     <ul class="task-list">
                         <!-- Tasks will be dynamically added here -->
                     </ul>
