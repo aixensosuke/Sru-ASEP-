@@ -10,7 +10,7 @@ From the repository root:
 python -m http.server 8000 --bind 127.0.0.1 --directory Code/public
 ```
 
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). You can also open the forum at [http://127.0.0.1:8000/forum.html](http://127.0.0.1:8000/forum.html). This serves the HTML, CSS, and JavaScript only. Accounts, saved data, and other API-backed functionality require the backend and are not part of this preview. Do not use real student accounts or data in the prototype.
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). You can also open the forum at [http://127.0.0.1:8000/forum.html](http://127.0.0.1:8000/forum.html). This serves the HTML, CSS, and JavaScript only. Accounts, saved data, and other API-backed functionality require the backend and are not part of this preview. Do not use real student accounts or data in the prototype. The AcadBot helper on the home and whiteboard pages is a local, rule-based guide to the demo, not a live AI or chat service.
 
 - [Frontend pages and assets](Code/public/)
 - [Backend source](Code/server/)
