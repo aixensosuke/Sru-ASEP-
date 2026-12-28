@@ -17,9 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function setupEventListeners() {
-    // Ask Question button
-    document.getElementById('askQuestionBtn').addEventListener('click', showQuestionModal);
-    
     // Category filter
     document.getElementById('categoryFilter').addEventListener('change', (e) => {
         currentFilter = e.target.value;
@@ -31,8 +28,7 @@ function setupEventListeners() {
         searchQuestions(e.target.value);
     }, 300));
 
-    // Question form submission
-    document.getElementById('questionForm').addEventListener('submit', handleQuestionSubmit);
+
 }
 
 async function loadQuestions() {
@@ -43,7 +39,7 @@ async function loadQuestions() {
         if (!response.ok) throw new Error('Unexpected forum response');
         const questions = await response.json();
         if (!Array.isArray(questions)) throw new Error('Expected question list');
-        currentQuestions = questions;
+        currentQuestions = questions.filter(question => question && typeof question === 'object' && !Array.isArray(question));
         questionsState = 'ready';
         filterQuestions();
     } catch (error) {
@@ -54,88 +50,66 @@ async function loadQuestions() {
     }
 }
 
+function makeElement(tagName, className, value) {
+    const element = document.createElement(tagName);
+    if (className) element.className = className;
+    if (value !== undefined) element.textContent = value;
+    return element;
+}
+
+function asText(value, fallback = '') {
+    return typeof value === 'string' ? value : fallback;
+}
+
+function asArray(value) {
+    return Array.isArray(value) ? value : [];
+}
+
+function addMeta(parent, ...values) {
+    const meta = makeElement('div', 'question-meta');
+    values.forEach(value => meta.appendChild(makeElement('span', '', value)));
+    parent.appendChild(meta);
+}
+
+function voteCount(value) {
+    return Number.isInteger(value) && value >= 0 ? String(value) : 'Unknown';
+}
+
 function displayQuestions(questions) {
     const questionsList = document.getElementById('questionsList');
-    questionsList.innerHTML = '';
+    questionsList.replaceChildren();
 
     questions.forEach(question => {
-        questionsList.innerHTML += `
-            <div class="question-card" data-id="${question.id}">
-                <div class="question-header">
-                    <h3 class="question-title">${question.title}</h3>
-                    <span class="question-category">${question.category}</span>
-                </div>
-                <div class="question-meta">
-                    <span><i class="fas fa-user"></i> ${question.author}</span>
-                    <span><i class="fas fa-clock"></i> ${formatDate(question.timestamp)}</span>
-                    <span><i class="fas fa-comment"></i> ${question.answers.length} answers</span>
-                </div>
-                <div class="question-content">
-                    ${question.content}
-                </div>
-                <div class="tag-list">
-                    ${question.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
-                </div>
-                <div class="question-actions">
-                    <button class="action-button vote-button" onclick="handleVote(${question.id}, 'up')">
-                        <i class="fas fa-arrow-up"></i> ${question.votes}
-                    </button>
-                    <button class="action-button answer-button" onclick="showAnswerModal(${question.id})">
-                        <i class="fas fa-reply"></i> Answer
-                    </button>
-                </div>
-                ${question.answers.length > 0 ? renderAnswers(question.answers) : ''}
-            </div>
-        `;
-    });
-}
+        const answers = asArray(question.answers).filter(answer => answer && typeof answer === 'object' && !Array.isArray(answer));
+        const card = makeElement('article', 'question-card');
+        const header = makeElement('div', 'question-header');
+        header.appendChild(makeElement('h3', 'question-title', asText(question.title, 'Untitled question')));
+        header.appendChild(makeElement('span', 'question-category', asText(question.category, 'Uncategorized')));
+        card.appendChild(header);
+        addMeta(card, asText(question.author, 'Unknown author'), formatDate(question.timestamp),
+            `${answers.length} answers`, `Votes: ${voteCount(question.votes)}`);
+        card.appendChild(makeElement('div', 'question-content', asText(question.content)));
 
-function renderAnswers(answers) {
-    return `
-        <div class="answer-section">
-            ${answers.map(answer => `
-                <div class="answer-card">
-                    <div class="question-meta">
-                        <span><i class="fas fa-user"></i> ${answer.author}</span>
-                        <span><i class="fas fa-clock"></i> ${formatDate(answer.timestamp)}</span>
-                    </div>
-                    <div class="question-content">
-                        ${answer.content}
-                    </div>
-                    <div class="question-actions">
-                        <button class="action-button vote-button" onclick="handleVote(${answer.id}, 'up', 'answer')">
-                            <i class="fas fa-arrow-up"></i> ${answer.votes}
-                        </button>
-                    </div>
-                </div>
-            `).join('')}
-        </div>
-    `;
-}
-
-async function handleQuestionSubmit(e) {
-    e.preventDefault();
-    const form = e.target;
-    const formData = new FormData(form);
-    
-    try {
-        const response = await fetch('/api/forum/questions', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(Object.fromEntries(formData))
+        const tags = makeElement('div', 'tag-list');
+        asArray(question.tags).filter(tag => typeof tag === 'string').forEach(tag => {
+            tags.appendChild(makeElement('span', 'tag', tag));
         });
-        
-        if (response.ok) {
-            closeModal();
-            loadQuestions();
-            showSuccess('Question posted successfully!');
+        card.appendChild(tags);
+
+        if (answers.length > 0) {
+            const section = makeElement('div', 'answers-section');
+            answers.forEach(answer => {
+                const answerCard = makeElement('div', 'answer-card');
+                addMeta(answerCard, asText(answer.author, 'Unknown author'), formatDate(answer.timestamp),
+                    `Votes: ${voteCount(answer.votes)}`);
+                answerCard.appendChild(makeElement('div', 'question-content', asText(answer.content)));
+                section.appendChild(answerCard);
+            });
+            card.appendChild(section);
         }
-    } catch (error) {
-        console.error('Error posting question:', error);
-        showError('Failed to post question');
-    }
+
+        questionsList.appendChild(card);
+    });
 }
 
 function filterQuestions() {
@@ -151,8 +125,8 @@ function filterQuestions() {
     const filtered = currentQuestions.filter(question => {
         if (currentFilter && question.category !== currentFilter) return false;
         return !query ||
-            [question.title, question.content, ...question.tags]
-                .some(value => value.toLowerCase().includes(query));
+            [question.title, question.content, ...asArray(question.tags)]
+                .some(value => typeof value === 'string' && value.toLowerCase().includes(query));
     });
     if (filtered.length === 0) {
         displayQuestionStatus(currentFilter || query ? 'No questions match your filters.' : 'No questions have been posted yet.');
@@ -168,7 +142,9 @@ function searchQuestions(query) {
 
 // Utility functions
 function formatDate(timestamp) {
-    return new Date(timestamp).toLocaleDateString('en-US', {
+    const date = typeof timestamp === 'string' || typeof timestamp === 'number' ? new Date(timestamp) : null;
+    if (!date || Number.isNaN(date.getTime())) return 'Unknown date';
+    return date.toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'short',
         day: 'numeric'
@@ -185,12 +161,4 @@ function debounce(func, wait) {
         clearTimeout(timeout);
         timeout = setTimeout(later, wait);
     };
-}
-
-function showSuccess(message) {
-    // Implement success toast notification
-}
-
-function showError(message) {
-    // Implement error toast notification
 }

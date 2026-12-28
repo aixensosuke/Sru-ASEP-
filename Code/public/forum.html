@@ -17,10 +17,9 @@
             </nav>
             <div class="forum-header">
                 <h1>Academic Doubt Forum</h1>
-                <button id="askQuestionBtn" class="primary-button">
-                    <i class="fas fa-plus"></i> Ask Question
-                </button>
             </div>
+
+            <p>This prototype supports browsing and searching questions when the forum backend is available. Posting, answering and voting are not implemented in this preview.</p>
 
             <div class="forum-filters">
                 <select id="categoryFilter" aria-label="Filter questions by category">
@@ -39,40 +38,6 @@
                 <!-- Questions will be loaded dynamically -->
             </div>
         </main>
-    </div>
-
-    <!-- Question Form Modal -->
-    <div id="questionModal" class="modal">
-        <div class="modal-content">
-            <h2>Ask a Question</h2>
-            <form id="questionForm">
-                <div class="form-group">
-                    <label for="questionTitle">Title</label>
-                    <input type="text" id="questionTitle" required>
-                </div>
-                <div class="form-group">
-                    <label for="questionCategory">Category</label>
-                    <select id="questionCategory" required>
-                        <option value="mathematics">Mathematics</option>
-                        <option value="physics">Physics</option>
-                        <option value="computer-science">Computer Science</option>
-                        <option value="other">Other</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="questionContent">Description</label>
-                    <textarea id="questionContent" rows="5" required></textarea>
-                </div>
-                <div class="form-group">
-                    <label for="questionAttachment">Attachments (optional)</label>
-                    <input type="file" id="questionAttachment">
-                </div>
-                <div class="form-actions">
-                    <button type="button" class="secondary-button" onclick="closeModal()">Cancel</button>
-                    <button type="submit" class="primary-button">Submit Question</button>
-                </div>
-            </form>
-        </div>
     </div>
 
     <script src="forum.js"></script>
