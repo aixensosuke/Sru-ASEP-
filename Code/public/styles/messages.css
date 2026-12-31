@@ -75,6 +75,23 @@
     background: #fff;
 }
 
+.demo-notice, .storage-status {
+    margin: 0;
+    padding: 8px 15px;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.demo-notice {
+    background: #f1f5f9;
+    color: #334155;
+}
+
+.storage-status {
+    background: #fff4db;
+    color: #624203;
+}
+
 .messages {
     flex: 1;
     padding: 20px;

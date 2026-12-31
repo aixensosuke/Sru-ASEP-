@@ -19,29 +19,37 @@ function element() {
     };
 }
 
-function fixture(saved = null) {
+function fixture(saved = null, faults = {}) {
     const contact = element();
     contact.dataset.id = 'contact1';
     const container = element();
     const input = element();
     const button = element();
+    const status = element();
+    status.hidden = true;
     const storage = new Map([['messages', saved]]);
     const sandbox = {
         document: {
             querySelector(selector) {
-                return { '.messages': container, '.message-input input': input, '.send-btn': button }[selector];
+                return { '.messages': container, '.message-input input': input, '.send-btn': button, '#storage-status': status }[selector];
             },
             querySelectorAll: () => [contact],
             createElement: element,
             createTextNode(text) { return { textContent: text }; },
         },
         localStorage: {
-            getItem: key => storage.get(key),
-            setItem: (key, value) => storage.set(key, value),
+            getItem: key => {
+                if (faults.read) throw Error('storage access denied');
+                return storage.get(key);
+            },
+            setItem: (key, value) => {
+                if (faults.write) throw Error('storage quota exceeded');
+                storage.set(key, value);
+            },
         },
     };
     const system = runInNewContext(source + '\nmessageSystem;', sandbox);
-    return { system, input, container, storage };
+    return { system, input, container, storage, status };
 }
 
 test('visible first contact is identified and selected on load', () => {
@@ -67,4 +75,39 @@ test('invalid stored JSON falls back to demo messages rather than breaking setup
     const { system } = fixture('invalid json');
     assert.equal(system.currentContact, 'contact1');
     assert.equal(system.messages.contact1.length, 2);
+});
+
+
+test('storage quota errors keep messages usable in this tab without duplicating input', () => {
+    const faults = { write: true };
+    const { system, input, container, storage, status } = fixture(null, faults);
+    input.value = 'First fictional message';
+    assert.doesNotThrow(() => system.sendMessage());
+    assert.equal(input.value, '');
+    assert.equal(container.children.length, 3);
+    assert.equal(status.hidden, false);
+    assert.match(status.textContent, /not saved/i);
+    assert.equal(storage.get('messages'), null);
+    // Submitting the cleared input again cannot duplicate the message.
+    system.sendMessage();
+    assert.equal(system.messages.contact1.length, 3);
+    faults.write = false;
+    input.value = 'Second fictional message';
+    system.sendMessage();
+    assert.equal(status.hidden, true);
+    assert.deepEqual(JSON.parse(storage.get('messages')).contact1.slice(-2).map(m => m.text),
+        ['First fictional message', 'Second fictional message']);
+});
+
+test('unreadable storage uses a session-only demo without overwriting unseen stored data', () => {
+    const original = JSON.stringify({ contact1: [{ sent: true, text: 'Earlier fictional message' }] });
+    const { system, input, container, storage, status } = fixture(original, { read: true });
+    input.value = 'Tab-only fictional message';
+    assert.doesNotThrow(() => system.sendMessage());
+    assert.equal(input.value, '');
+    assert.equal(container.children.length, 3);
+    assert.equal(storage.get('messages'), original);
+    assert.equal(status.hidden, false);
+    assert.match(status.textContent, /not saved/i);
+    assert.match(page, /id="storage-status" role="status" hidden/);
 });

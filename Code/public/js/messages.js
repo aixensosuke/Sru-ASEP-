@@ -5,6 +5,8 @@ class MessageSystem {
         this.messageContainer = document.querySelector('.messages');
         this.messageInput = document.querySelector('.message-input input');
         this.sendButton = document.querySelector('.send-btn');
+        this.storageStatus = document.querySelector('#storage-status');
+        this.storageReadable = true;
         this.init();
     }
 
@@ -15,14 +17,22 @@ class MessageSystem {
     }
 
     loadMessages() {
+        let raw = null;
         try {
-            const saved = JSON.parse(localStorage.getItem('messages'));
+            raw = localStorage.getItem('messages');
+        } catch {
+            // Do not overwrite saved messages we were unable to read.
+            this.storageReadable = false;
+            this.showStorageWarning();
+        }
+        try {
+            const saved = JSON.parse(raw);
             if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
                 this.messages = saved;
                 return;
             }
         } catch {
-            // Invalid or unavailable local storage should not block the demo.
+            // Malformed JSON should not block the demo.
         }
         this.messages = {
             'contact1': [
@@ -103,8 +113,20 @@ class MessageSystem {
         this.messageContainer.scrollTop = this.messageContainer.scrollHeight;
     }
 
+    showStorageWarning() {
+        this.storageStatus.textContent = 'Changes are not saved. Messages remain in this tab but may be lost on reload.';
+        this.storageStatus.hidden = false;
+    }
+
     saveMessages() {
-        localStorage.setItem('messages', JSON.stringify(this.messages));
+        if (!this.storageReadable) return;
+        try {
+            localStorage.setItem('messages', JSON.stringify(this.messages));
+            this.storageStatus.hidden = true;
+        } catch {
+            // Keep rendering the in-memory message even if persistence fails.
+            this.showStorageWarning();
+        }
     }
 }
 
